@@ -67,10 +67,52 @@ data "aws_iam_policy_document" "github_actions_ci_assume" {
 resource "aws_iam_role" "github_actions_role" {
     count = var.is_enable_github_actions_ci ? 1 : 0
     name = "${local.cluster_name}-github-actions-ci-role"
-    assume_role_policy = one(data.aws_iam_policy_document.github_actions_ci_assume).json
+    assume_role_policy = data.aws_iam_policy_document.github_actions_ci_assume[0].json
 }
-resource "aws_iam_role_policy" "github_actions_policy" {
 
+data "aws_iam_policy_document" "github_actions_ci" {
+    count = var.is_enable_github_actions_ci ? 1 : 0
+
+    statement {
+        sid       = "ECRLogin"
+        effect    = "Allow"
+        actions   = ["ecr:GetAuthorizationToken"]
+        resources = ["*"]
+    }
+
+    statement {
+        # ECR push
+        sid    = "PushApplicationImages"
+        effect = "Allow"
+
+        actions = [
+            "ecr:BatchCheckLayerAvailability",  # 동일 이미지 체크
+            "ecr:BatchGetImage",                # 기존 이미지 조회 
+            "ecr:CompleteLayerUpload",          # 이미지 업로드 완료
+            "ecr:DescribeImages",               # 등록된 이미지 태그 조회
+            "ecr:GetDownloadUrlForLayer",       # 이미지 다운로드 주소 조회
+            "ecr:InitiateLayerUpload",          # 이미지 업로드 시작
+            "ecr:PutImage",                     # 이미지 매니페스트 + 태그 등록
+            "ecr:UploadLayerPart"               # 이미지를 쪼개서 부분 업로드
+        ]
+
+        # 특정 리소스만 권한 부여 -> 위의 이미지는 WEB, WAS only로 선언
+        resources = [
+            aws_ecr_repository.ecr_was.arn,
+            aws_ecr_repository.ecr_web.arn,
+        ]
+    }
+}
+
+resource "aws_iam_role_policy" "github_actions_policy" {
+    count = var.is_enable_github_actions_ci ? 1 : 0
+    name = "${local.cluster_name}-ecr-push-policy"
+
+    # role 연결
+    role = aws_iam_role.github_actions_role[0].id
+
+    # 정책 연결
+    policy = data.aws_iam_policy_document.github_actions_ci[0].json
 }
 
 

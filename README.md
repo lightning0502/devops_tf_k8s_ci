@@ -34,3 +34,11 @@
 # 기존과 다른 부분
     1. ./infra/github-actions-oidc.tf 생성
     
+
+
+# Script
+    - 기본 인프라 구성 및 최초 ECR push 등의 초기 작업 ./project.bat deploy : ../deploy-all.bat (초기 작업)
+        ㄴ> 01-infra-apply.bat : 인프라 구성
+        ㄴ> 02-image-build-push.bat : 도커 이미지 생성 -> push
+        ㄴ> 03-secret-sync.bat : 
+        ㄴ> 04-k8s-deploy.bat : 

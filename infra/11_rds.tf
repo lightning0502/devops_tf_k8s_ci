@@ -36,7 +36,8 @@ resource "aws_db_instance" "db_instance" {
     manage_master_user_password = true
 
     # DB 위치 + VPC, security group, subnet
-    multi_az = true # AZ-a -> primary, AZ-c -> second (장애 대응용)
+    # multi_az = true # AZ-a -> primary, AZ-c -> second (장애 대응용)
+    multi_az = false
     
     # public IP 설정
     publicly_accessible = false # WAS -> DB 구조이므로 private DB임
@@ -48,7 +49,7 @@ resource "aws_db_instance" "db_instance" {
     vpc_security_group_ids = [ aws_security_group.private_rds.id ]
 
     # backup
-    backup_retention_period = 7 # day
+    backup_retention_period = 0 # day
     backup_window = "03:00-04:00" # UTC 기준, 한국은 +9 필요
 
     # RDS patch timing
@@ -56,7 +57,12 @@ resource "aws_db_instance" "db_instance" {
 
     # 삭제 방지 설정
     deletion_protection = false
-    skip_final_snapshot = true # 스냅샷 관련, 7일동안 보관한다던디?
+
+    # RDS 삭제 시 자동 백업 기능 제거 여부
+    delete_automated_backups = true
+
+    # 스냅샷 관련, 7일동안 보관한다던디?
+    skip_final_snapshot = true
 
     # RDS 변경 시 즉시 반영 여부
     apply_immediately = true

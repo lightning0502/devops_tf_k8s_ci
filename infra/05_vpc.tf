@@ -80,14 +80,22 @@ resource "aws_subnet" "private_subnet_rds" {
 
 # NAT gateway
 resource "aws_eip" "private_nat_elastic_ip" {
-    for_each = local.array_public_subnet
+    for_each = {
+        for key, subnet in local.array_public_subnet : key => subnet
+        if key == "a"
+    }
     domain = "vpc"
-    tags = { Name = "${local.cluster_name}-elastic-ip-${upper(each.key)}" }
+    tags = {
+        Name = "${local.cluster_name}-elastic-ip-${upper(each.key)}"
+    }
 }
 resource "aws_nat_gateway" "nat_gateway" {
-    for_each = local.array_public_subnet
-    allocation_id = aws_eip.private_nat_elastic_ip[each.key].id
-    subnet_id = aws_subnet.public_subnet[each.key].id # local이 아니라 실제 aws_subnet 리소스에서 .id 참조
+    for_each = {
+        for key, subnet in local.array_public_subnet : key => subnet
+        if key == "a"
+    }
+    allocation_id = aws_eip.private_nat_elastic_ip["a"].id
+    subnet_id = aws_subnet.public_subnet["a"].id # local이 아니라 실제 aws_subnet 리소스에서 .id 참조
     tags = { Name = "${local.cluster_name}-nat-gateway-${upper(each.key)}" }
 
     # IGW가 먼저 생성된 후 NAT 게이트웨이를 만들도록 명시적 의존성 추가
@@ -127,7 +135,7 @@ resource "aws_route_table" "private_route_table_app" {
         cidr_block = "${local.all_cidr_ipv4}"
 
         # private NAT으로 설정
-        nat_gateway_id = aws_nat_gateway.nat_gateway[each.key].id # gateway_id -> nat_gateway_id
+        nat_gateway_id = aws_nat_gateway.nat_gateway["a"].id # gateway_id -> nat_gateway_id
     }
 }
 resource "aws_route_table_association" "private_app_association" {
@@ -147,7 +155,7 @@ resource "aws_route_table" "private_route_table_rds" {
         cidr_block = "${local.all_cidr_ipv4}"
 
         # private NAT으로 설정
-        nat_gateway_id = aws_nat_gateway.nat_gateway[each.key].id # gateway_id -> nat_gateway_id
+        nat_gateway_id = aws_nat_gateway.nat_gateway["a"].id # gateway_id -> nat_gateway_id
     }
 }
 resource "aws_route_table_association" "private_rds_association" {
