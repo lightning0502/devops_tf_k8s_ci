@@ -1,0 +1,10 @@
+# gh api repos/lightning0502/devops_tf_k8s_ci --jq "{owner_id: .owner.id, repository_id: .id}
+
+github_owner_id = "1"
+github_ci_repository_id = "1"
+github_owner = "lightning0502"
+github_ci_repository = "devops_tf_k8s_ci"
+github_ci_branch = "main"
+
+is_create_github_oidc_provider = true
+is_enable_github_actions_ci = true
