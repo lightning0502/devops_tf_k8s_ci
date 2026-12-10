@@ -5,10 +5,8 @@ from contextlib import closing
 import pymysql
 from fastapi import FastAPI, HTTPException
 
-
 # 2. FastAPI 객체 생성
 app = FastAPI(title="EKS Auto Mode WAS", version="1.0.0-auto")
-
 
 # 3. 일반 커스텀 함수
 def required_env(name: str) -> str:
@@ -17,8 +15,8 @@ def required_env(name: str) -> str:
         raise RuntimeError(f"Missing required environment variable: {name}")
     return value
 
-
 def db_connection():
+    # DB_HOST, DB_PORT, ... 등은 인프라 구성후 출력값을 획득 -> 스크립트전달 -> 이미지 구성시 주입
     return pymysql.connect(
         host=required_env("DB_HOST"),
         port=int(os.getenv("DB_PORT", "3306")),
@@ -32,13 +30,12 @@ def db_connection():
         cursorclass=pymysql.cursors.DictCursor,
     )
 
-
 # 4. 라우팅 함수
 # was pod의 생존여부/정상가동여부 체킹용도 -> 응답코드 200임
+# pod의 응답이 여러차례, 특정 시간동안 (<-정책) 없으면 pod 교체함
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
-
 
 # web -> was : 정상연동 확인, 로드밸런스가 작동중인지 확인 (요청 여러번 수행)
 @app.get("/api/info")
@@ -49,7 +46,6 @@ def info() -> dict[str, str]:
         "was_pod": socket.gethostname(), 
         "version": "v1-eks-auto",
     }
-
 
 # web -> was -> rds
 @app.get("/api/db")

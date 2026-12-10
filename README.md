@@ -35,10 +35,9 @@
     1. ./infra/github-actions-oidc.tf 생성
     
 
-
 # Script
     - 기본 인프라 구성 및 최초 ECR push 등의 초기 작업 ./project.bat deploy : ../deploy-all.bat (초기 작업)
         ㄴ> 01-infra-apply.bat : 인프라 구성
         ㄴ> 02-image-build-push.bat : 도커 이미지 생성 -> push
-        ㄴ> 03-secret-sync.bat : 
-        ㄴ> 04-k8s-deploy.bat : 
+        ㄴ> 03-secret-sync.bat : 비번, 보안, 시크랏 관리자 세팅
+        ㄴ> 04-k8s-deploy.bat : 쿠버네티스 구성 -> CD 저장소에 위치
