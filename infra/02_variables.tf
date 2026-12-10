@@ -51,13 +51,13 @@ variable "github_ci_branch" {
     type = string
 }
 
-variable "is_create_github_oidc_provider" {
+variable "create_github_oidc_provider" {
     description = "AWS 계정에서 Github OIDC provider를 생성할지에 대한 여부, 이미 존재하면 false로 해야 에러가 발생하지 않음"
     default = false
     type = bool
 }
 
-variable "is_enable_github_actions_ci" {
+variable "enable_github_actions_ci" {
     description = "Github Actions OIDC, ECR push role 생성시 사용 여부"
     type = bool
     default = true

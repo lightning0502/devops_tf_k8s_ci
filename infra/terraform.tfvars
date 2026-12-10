@@ -6,5 +6,5 @@ github_owner = "lightning0502"
 github_ci_repository = "devops_tf_k8s_ci"
 github_ci_branch = "main"
 
-is_create_github_oidc_provider = false
-is_enable_github_actions_ci = true
+create_github_oidc_provider = false
+enable_github_actions_ci = true

@@ -18,7 +18,7 @@ locals {
 
 # OIDC Provider -> IAM Role 연결 -> Github Actions 권한 부여
 resource "aws_iam_openid_connect_provider" "github_actions_oidc" {
-    count = (var.is_enable_github_actions_ci && var.is_create_github_oidc_provider) ? 1 : 0
+    count = (var.enable_github_actions_ci && var.create_github_oidc_provider) ? 1 : 0
     url = "https://token.actions.githubusercontent.com" # 발급처 주소
     client_id_list = [ "sts.amazonaws.com" ]
     tags = {
@@ -28,7 +28,7 @@ resource "aws_iam_openid_connect_provider" "github_actions_oidc" {
 
 # OIDC policy
 data "aws_iam_policy_document" "github_actions_ci_assume" {
-    count = var.is_enable_github_actions_ci ? 1 : 0
+    count = var.enable_github_actions_ci ? 1 : 0
 
     statement {
         # 정책 이름
@@ -65,13 +65,13 @@ data "aws_iam_policy_document" "github_actions_ci_assume" {
 
 # Role 구성 (토큰 생성, ECR 접속 및 push, etc...)
 resource "aws_iam_role" "github_actions_role" {
-    count = var.is_enable_github_actions_ci ? 1 : 0
+    count = var.enable_github_actions_ci ? 1 : 0
     name = "${local.cluster_name}-github-actions-ci-role"
     assume_role_policy = data.aws_iam_policy_document.github_actions_ci_assume[0].json
 }
 
 data "aws_iam_policy_document" "github_actions_ci" {
-    count = var.is_enable_github_actions_ci ? 1 : 0
+    count = var.enable_github_actions_ci ? 1 : 0
 
     statement {
         sid       = "ECRLogin"
@@ -105,7 +105,7 @@ data "aws_iam_policy_document" "github_actions_ci" {
 }
 
 resource "aws_iam_role_policy" "github_actions_policy" {
-    count = var.is_enable_github_actions_ci ? 1 : 0
+    count = var.enable_github_actions_ci ? 1 : 0
     name = "${local.cluster_name}-ecr-push-policy"
 
     # role 연결
