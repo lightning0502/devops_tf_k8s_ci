@@ -16,7 +16,7 @@ locals {
   # 출력값
   #   public_subnets={
   #     a = {
-  #         as   = "ap-northeast-2a"
+  #         as   = "ap-southeast-1a"
   #         cidr = "10.0.1.0/24"
   #     } 
   #     ...

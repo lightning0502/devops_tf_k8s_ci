@@ -41,3 +41,21 @@ output "rds_master_secret_arn" {
   sensitive = true # 마스킹 기능
   # terraform output -raw rds_master_secret_arn
 }
+
+# GitHub Actions CI가 OIDC로 Assume할 IAM Role ARN 출력
+output "github_actions_ci_role_arn" {
+  description = "IAM Role ARN assumed by GitHub Actions CI via OIDC"
+  value       = one(aws_iam_role.github_actions_ci[*].arn)
+}
+
+# GitHub Actions CI 변수(ECR_WEB_REPOSITORY) 등록용 리포지토리 이름 출력
+output "web_ecr_repository_name" {
+  description = "ECR repository name for WEB container image"
+  value       = aws_ecr_repository.web.name
+}
+
+# GitHub Actions CI 변수(ECR_WAS_REPOSITORY) 등록용 리포지토리 이름 출력
+output "was_ecr_repository_name" {
+  description = "ECR repository name for WAS container image"
+  value       = aws_ecr_repository.was.name
+}
