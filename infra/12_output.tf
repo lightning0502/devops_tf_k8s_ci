@@ -1,44 +1,43 @@
+# ───────────────────────────
 # EKS 정보
+# ───────────────────────────
 output "aws_region" {
-  value = local.default_region 
+  value = var.aws_region
 }
 output "cluster_name" {
-  value = aws_eks_cluster.main_cluster.name
+  value = aws_eks_cluster.main.name
 }
 output "cluster_endpoint" {
-  value = aws_eks_cluster.main_cluster.endpoint
+  value = aws_eks_cluster.main.endpoint
 }
 output "kubeconfig_command" {
-  value = "aws eks update-kubeconfig --region ${local.default_region } --name ${aws_eks_cluster.main_cluster.name}"
+  value = "aws eks update-kubeconfig --region ${var.aws_region} --name ${aws_eks_cluster.main.name}"
 }
-
+# ───────────────────────────
 # ECR 정보
+# ───────────────────────────
 output "web_ecr_repository_url" {
-    # value = aws_ecr_repository.web.repository_url
-  value = aws_ecr_repository.ecr_web.repository_url
+  value = aws_ecr_repository.web.repository_url
 }
 output "was_ecr_repository_url" {
-  value = aws_ecr_repository.ecr_was.repository_url
+  value = aws_ecr_repository.was.repository_url
 }
-
+# ───────────────────────────
 # RDS 정보
+# ───────────────────────────
 output "rds_endpoint" {
-#   value = aws_db_instance.mysql.address
-  value = aws_db_instance.db_instance.address
+  value = aws_db_instance.mysql.address
 }
 output "rds_port" {
-  value = aws_db_instance.db_instance.port
+  value = aws_db_instance.mysql.port
 }
 output "rds_db_name" {
-  value = "dbdbdib"
+  value = var.db_name
 }
-
-# 비번 -> 시크릿 관리자의 ARN 정보 출력
+# 비번-> 시크릿 관리자의 arn 정보 출력
 output "rds_master_secret_arn" {
-  description = "RDS 관리자 비밀번호가 저장된 AWS Secrets Manager ARN"
-#   value       = try(aws_db_instance.db_instance.master_user_secret[0].secret_arn, null)
-  value       = try(one(aws_db_instance.db_instance.master_user_secret).secret_arn, null)
-
-  # 민감 정보이므로 -> 숨김
-  sensitive   = true # 마스킹 기능
+  value = aws_db_instance.mysql.master_user_secret[0].secret_arn
+  # 민간 정보이므로 -> 숨김
+  sensitive = true # 마스킹 기능
+  # terraform output -raw rds_master_secret_arn
 }
